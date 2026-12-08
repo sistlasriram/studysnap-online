@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { CURATED_BRANCH_COURSES, DEFAULT_CAMPUS_COLLEGE } from '../lib/degreeCatalog';
-import { FIREBASE_AUTH_PROVIDERS_URL } from '../lib/firebase';
+import { FIREBASE_AUTH_PROVIDERS_URL, FIREBASE_AUTH_SETTINGS_URL } from '../lib/firebase';
 import type { SignupProfileDraft } from '../lib/studyService';
 import { SCHEMA_LIMITS } from '../types/studysnap';
 import { StudySnapLogo } from './StudySnapLogo';
@@ -37,6 +37,7 @@ interface AuthModalProps {
   busy: boolean;
   externalError: string | null;
   emailPasswordDisabled?: boolean;
+  unauthorizedDomain?: boolean;
   onClearExternalError: () => void;
 }
 
@@ -64,6 +65,7 @@ export function AuthModal({
   busy,
   externalError,
   emailPasswordDisabled = false,
+  unauthorizedDomain = false,
   onClearExternalError,
 }: AuthModalProps) {
   const [mode, setMode] = useState<AuthModalMode>(initialMode);
@@ -266,6 +268,19 @@ export function AuthModal({
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-red-900 dark:text-red-100 bg-white/80 dark:bg-slate-900/70 border border-red-300 dark:border-red-800 rounded-lg hover:underline"
                   >
                     Enable Email/Password in Firebase
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              )}
+              {unauthorizedDomain && (
+                <div className="pt-2 border-t border-red-200/80 dark:border-red-900/70 flex flex-wrap items-center gap-2">
+                  <a
+                    href={FIREBASE_AUTH_SETTINGS_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-red-900 dark:text-red-100 bg-white/80 dark:bg-slate-900/70 border border-red-300 dark:border-red-800 rounded-lg hover:underline"
+                  >
+                    Authorize Domain in Firebase
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 </div>

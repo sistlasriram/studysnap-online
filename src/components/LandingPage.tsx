@@ -1,5 +1,6 @@
-import { ArrowRight, BookOpen, CheckCircle2, ShieldCheck, UserPlus, Users, Video } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, ExternalLink, ShieldCheck, UserPlus, Users, Video } from 'lucide-react';
 import { ASSETS } from '../types/studysnap';
+import { FIREBASE_AUTH_SETTINGS_URL } from '../lib/firebase';
 import { SafeImage } from './SafeImage';
 import { StudySnapLogo } from './StudySnapLogo';
 import { ThemeToggle } from './ThemeToggle';
@@ -10,6 +11,7 @@ interface LandingPageProps {
   onGoogleSignIn: () => void;
   signingIn: boolean;
   authError: string | null;
+  unauthorizedDomain?: boolean;
 }
 
 const FEATURES = [
@@ -74,7 +76,13 @@ const WORKFLOW_STEPS = [
   },
 ];
 
-export function LandingPage({ onOpenAuth, onGoogleSignIn, signingIn, authError }: LandingPageProps) {
+export function LandingPage({
+  onOpenAuth,
+  onGoogleSignIn,
+  signingIn,
+  authError,
+  unauthorizedDomain = false,
+}: LandingPageProps) {
   return (
     <div className="min-h-screen bg-[#F4F7FA] dark:bg-[#08101C] text-[#0B192C] dark:text-slate-100">
       {/* Top Bar Contract: 3 zones separated by gap-8 */}
@@ -156,8 +164,28 @@ export function LandingPage({ onOpenAuth, onGoogleSignIn, signingIn, authError }
                 </p>
 
                 {authError && (
-                  <div className="mb-6 p-3.5 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 text-sm text-red-800 dark:text-red-200 max-w-xl">
-                    {authError}
+                  <div className="mb-6 p-3.5 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 text-sm text-red-800 dark:text-red-200 max-w-xl space-y-2.5">
+                    <p>{authError}</p>
+                    {unauthorizedDomain && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => onOpenAuth('signin')}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer"
+                        >
+                          Sign In with Email Now
+                        </button>
+                        <a
+                          href={FIREBASE_AUTH_SETTINGS_URL}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-red-900 dark:text-red-100 bg-white/80 dark:bg-slate-900/70 border border-red-300 dark:border-red-800 rounded-lg hover:underline"
+                        >
+                          Authorize Domain in Firebase
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+                      </div>
+                    )}
                   </div>
                 )}
 

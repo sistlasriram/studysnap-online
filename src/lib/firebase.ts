@@ -1,10 +1,12 @@
 import { initializeApp } from 'firebase/app';
 import {
+  browserLocalPersistence,
   createUserWithEmailAndPassword,
   getAuth,
   GoogleAuthProvider,
   sendEmailVerification,
   sendPasswordResetEmail,
+  setPersistence,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -16,6 +18,9 @@ import firebaseConfig from '../../firebase-applet-config.json';
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
+setPersistence(auth, browserLocalPersistence).catch(() => {
+  // fallback to default Firebase persistence if restricted by browser storage policy
+});
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
@@ -73,6 +78,7 @@ export function handleFirestoreError(
 
 export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
 export const FIREBASE_AUTH_PROVIDERS_URL = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/providers`;
+export const FIREBASE_AUTH_SETTINGS_URL = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`;
 
 export function isEmailPasswordDisabledError(error: unknown): boolean {
   const code =
@@ -88,6 +94,15 @@ export function isEmailPasswordDisabledError(error: unknown): boolean {
   );
 }
 
+export function isUnauthorizedDomainError(error: unknown): boolean {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : '';
+  const msg = error instanceof Error ? error.message : String(error ?? '');
+  return code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain');
+}
+
 export function mapFirebaseAuthError(error: unknown): string {
   const code =
     typeof error === 'object' && error !== null && 'code' in error
@@ -95,6 +110,10 @@ export function mapFirebaseAuthError(error: unknown): string {
       : '';
   if (isEmailPasswordDisabledError(error)) {
     return 'Email/Password sign-in is not enabled yet in your Firebase project. Enable Email/Password in Firebase Console → Authentication → Sign-in method, or use Continue with Google right now.';
+  }
+  if (isUnauthorizedDomainError(error)) {
+    const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+    return `Google sign-in requires authorizing "${host}" in Firebase Console → Authentication → Settings → Authorized domains. You can also sign in or create an account with Email & Password immediately.`;
   }
   switch (code) {
     case 'auth/email-already-in-use':
@@ -114,8 +133,6 @@ export function mapFirebaseAuthError(error: unknown): string {
       return 'Google sign-in popup was closed before finishing. Please try again.';
     case 'auth/popup-blocked':
       return 'Your browser blocked the Google sign-in popup. Allow popups for this site and click Continue with Google again.';
-    case 'auth/unauthorized-domain':
-      return 'This domain is not authorized in Firebase Auth. Add this domain under Firebase Console → Authentication → Settings → Authorized domains.';
     case 'auth/network-request-failed':
       return 'Network error while connecting to Firebase Auth. Check your internet connection and try again.';
     default:

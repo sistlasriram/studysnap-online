@@ -4,6 +4,7 @@ import { CheckCircle2, AlertCircle } from 'lucide-react';
 import {
   auth,
   isEmailPasswordDisabledError,
+  isUnauthorizedDomainError,
   mapFirebaseAuthError,
   resetPasswordEmail,
   signInWithEmail,
@@ -73,6 +74,7 @@ function StudySnapApp() {
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [emailPasswordDisabled, setEmailPasswordDisabled] = useState(false);
+  const [unauthorizedDomain, setUnauthorizedDomain] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<AuthModalMode>('signin');
   const pendingSignupDraftRef = useRef<SignupProfileDraft | null>(null);
@@ -124,6 +126,7 @@ function StudySnapApp() {
           setProfile(ensured);
           setAuthError(null);
           setEmailPasswordDisabled(false);
+          setUnauthorizedDomain(false);
           setAuthModalOpen(false);
         } catch (err) {
           console.error('Failed bootstrapping user profile:', err);
@@ -225,6 +228,7 @@ function StudySnapApp() {
   const openAuthModal = useCallback((mode: AuthModalMode) => {
     setAuthError(null);
     setEmailPasswordDisabled(false);
+    setUnauthorizedDomain(false);
     setAuthModalMode(mode);
     setAuthModalOpen(true);
   }, []);
@@ -232,12 +236,14 @@ function StudySnapApp() {
   const clearAuthError = useCallback(() => {
     setAuthError(null);
     setEmailPasswordDisabled(false);
+    setUnauthorizedDomain(false);
   }, []);
 
   const handleGoogleSignIn = async (draft?: SignupProfileDraft) => {
     setSigningIn(true);
     setAuthError(null);
     setEmailPasswordDisabled(false);
+    setUnauthorizedDomain(false);
     if (draft) {
       pendingSignupDraftRef.current = draft;
     }
@@ -245,6 +251,7 @@ function StudySnapApp() {
       await signInWithGoogle();
     } catch (err) {
       pendingSignupDraftRef.current = null;
+      setUnauthorizedDomain(isUnauthorizedDomainError(err));
       setAuthError(mapFirebaseAuthError(err));
     } finally {
       setSigningIn(false);
@@ -346,6 +353,7 @@ function StudySnapApp() {
           onGoogleSignIn={() => handleGoogleSignIn()}
           signingIn={signingIn}
           authError={authError}
+          unauthorizedDomain={unauthorizedDomain}
         />
         <AuthModal
           open={authModalOpen}
@@ -358,6 +366,7 @@ function StudySnapApp() {
           busy={signingIn}
           externalError={authError}
           emailPasswordDisabled={emailPasswordDisabled}
+          unauthorizedDomain={unauthorizedDomain}
           onClearExternalError={clearAuthError}
         />
       </>
