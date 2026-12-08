@@ -1,0 +1,6 @@
+{
+  "name": "StudySnap",
+  "description": "Campus learning and student collaboration platform with study materials, professor lecture videos, course quizzes, study groups, peer connections, and StudyToken rewards.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

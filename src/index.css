@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-snap-ink: #0B192C;
+  --color-snap-ink-soft: #132640;
+  --color-snap-paper: #F4F7FA;
+  --color-snap-midnight: #08101C;
+  --color-snap-surface-dark: #0F1B2D;
+  --color-snap-teal: #0F766E;
+  --color-snap-gold: #D97706;
+}
+
+:root {
+  --snap-dot-color: rgba(11, 25, 44, 0.065);
+  --snap-corner-color: rgba(15, 118, 110, 0.55);
+}
+
+.dark {
+  --snap-dot-color: rgba(148, 163, 184, 0.085);
+  --snap-corner-color: rgba(45, 212, 191, 0.55);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* StudySnap Architectural Drafting Dot-Grid Canvas */
+.snap-canvas-grid {
+  background-image: radial-gradient(var(--snap-dot-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* StudySnap Oxford-Ink Hero/Banner Micro-Grid Texture */
+.snap-ink-surface {
+  background-color: #0B192C;
+  background-image:
+    radial-gradient(rgba(45, 212, 191, 0.14) 1px, transparent 1px),
+    linear-gradient(135deg, rgba(15, 118, 110, 0.22) 0%, rgba(11, 25, 44, 0) 55%);
+  background-size: 22px 22px, 100% 100%;
+}
+
+/* StudySnap Signature Viewfinder Corner Brackets */
+.snap-viewfinder {
+  position: relative;
+}
+
+.snap-viewfinder::before,
+.snap-viewfinder::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 10;
+  border-color: var(--snap-corner-color);
+  border-style: solid;
+}
+
+.snap-viewfinder::before {
+  top: -5px;
+  left: -5px;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 5px;
+}
+
+.snap-viewfinder::after {
+  bottom: -5px;
+  right: -5px;
+  border-width: 0 2px 2px 0;
+  border-bottom-right-radius: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
